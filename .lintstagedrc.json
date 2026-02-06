@@ -1,0 +1,4 @@
+{
+  "format": "prettier --write  \"**/*.{ts,tsx,js,jsx,json,md,mdx,css}\"",
+  "format:check": "prettier --check  \"**/*.{ts,tsx,js,jsx,json,md,mdx,css}\""
+}
