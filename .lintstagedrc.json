@@ -1,4 +1,4 @@
 {
-  "format": "prettier --write  \"**/*.{ts,tsx,js,jsx,json,md,mdx,css}\"",
-  "format:check": "prettier --check  \"**/*.{ts,tsx,js,jsx,json,md,mdx,css}\""
+  "*.{ts,tsx,js,jsx}": ["prettier --write", "eslint --fix"],
+  "*.{json,md,mdx,css,scss}": ["prettier --write"]
 }
