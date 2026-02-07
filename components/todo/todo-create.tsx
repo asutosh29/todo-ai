@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import Button from "@/components/basic/button";
 import { useTodoContext } from "@/context/todos/todo-provider";
@@ -11,6 +11,9 @@ const TodoCreateDialog = () => {
   const [todoDescription, setTodoDescription] = useState("Todo Description");
   const { addTodos } = useTodoContext();
 
+  const titleRef = useRef<HTMLInputElement>(null);
+  const descriptionRef = useRef<HTMLInputElement>(null);
+
   const handleCook = () => {
     console.log("Saving todo to local storage...");
     const todo: Todo = {
@@ -20,7 +23,14 @@ const TodoCreateDialog = () => {
       createdAt: new Date().toDateString(),
       isCompleted: false,
     };
-
+    if (titleRef.current) {
+      titleRef.current.value = "";
+    }
+    if (descriptionRef.current) {
+      descriptionRef.current.value = "";
+    }
+    setTodoTitle("");
+    setTodoDescription("");
     addTodos(todo);
   };
 
@@ -36,6 +46,7 @@ const TodoCreateDialog = () => {
             setTodoTitle(e.target.value);
           }}
           className="text-4xl"
+          ref={titleRef}
         />
         <input
           type="text"
@@ -45,6 +56,7 @@ const TodoCreateDialog = () => {
           onChange={(e) => {
             setTodoDescription(e.target.value);
           }}
+          ref={descriptionRef}
         />
       </form>
       <div className="flex justify-end">
