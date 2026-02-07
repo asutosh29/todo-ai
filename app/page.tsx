@@ -1,7 +1,7 @@
-export default function Home() {
-  return (
-    <div>
-      <h1>Todo application</h1>
-    </div>
-  );
-}
+import React from "react";
+
+const Home = () => {
+  return <div>Home</div>;
+};
+
+export default Home;

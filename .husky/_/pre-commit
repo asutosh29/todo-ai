@@ -1,4 +1,2 @@
-bun run format
-bun run format:check
-bun run lint-staged
-echo "Linting files"
+#!/usr/bin/env sh
+. "$(dirname "$0")/h"
