@@ -1,5 +1,7 @@
+import { randomUUID } from "crypto";
+
 import TodoCreateDialog from "@/components/todo/todo-create";
-import TodoItem from "@/components/todo/todo-item";
+import TodoList from "@/components/todo/todo-list";
 
 const TodoPage = () => {
   return (
@@ -7,20 +9,7 @@ const TodoPage = () => {
       <h1 className="text-4xl font-bold">TODOS</h1>
       <TodoCreateDialog />
       <hr className="w-full" />
-      <div className="flex w-full flex-col items-center gap-2">
-        <TodoItem />
-        <TodoItem />
-        <TodoItem />
-        <TodoItem />
-        <TodoItem />
-        <TodoItem />
-        <TodoItem />
-        <TodoItem />
-        <TodoItem />
-        <TodoItem />
-        <TodoItem />
-        <TodoItem />
-      </div>
+      <TodoList />
     </div>
   );
 };
