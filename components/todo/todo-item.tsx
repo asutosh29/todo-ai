@@ -3,13 +3,26 @@
 import { useState } from "react";
 
 import Button from "@/components/basic/button";
+import { useTodoContext } from "@/context/todos/todo-provider";
 import { Todo } from "@/lib/types";
 
 const TodoItem = ({ todo }: { todo: Todo }) => {
   const [todoTitle, setTodoTitle] = useState(todo.title);
   const [todoDescription, setTodoDescription] = useState(todo.description);
-  const [todoItem, setTodoItem] = useState<Todo>(todo);
   const [isEditting, setIsEditting] = useState<boolean>(false);
+
+  const { updateTodos, deleteTodos } = useTodoContext();
+
+  const handleDone = (todo: Todo) => {
+    updateTodos({ ...todo, isCompleted: !todo.isCompleted });
+  };
+
+  const handleUpdate = (todo: Todo) => {
+    updateTodos({ ...todo, title: todoTitle, description: todoDescription });
+  };
+  const handleDelete = (todo: Todo) => {
+    deleteTodos({ ...todo, title: todoTitle, description: todoDescription });
+  };
 
   return (
     <div className="flex w-full items-center justify-between rounded-xl border-2 px-6 py-4">
@@ -62,16 +75,24 @@ const TodoItem = ({ todo }: { todo: Todo }) => {
       <div className="flex flex-1 flex-col justify-end">
         <p>{todo.isCompleted ? "complete" : "incomplete"}</p>
         <Button
-        // onClick={() => {
-        //   handleDone(todo);
-        // }}
+          onClick={() => {
+            handleDone(todo);
+          }}
         >
           Done!
+        </Button>
+        <Button
+          onClick={() => {
+            handleDelete(todo);
+          }}
+        >
+          Delete
         </Button>
         {isEditting ? (
           <Button
             onClick={() => {
               setIsEditting(!isEditting);
+              handleUpdate(todo);
             }}
           >
             Update

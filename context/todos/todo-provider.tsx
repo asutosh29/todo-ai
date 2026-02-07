@@ -39,6 +39,10 @@ export const TodoProvider = ({ children }: { children: React.ReactNode }) => {
     setTodos((prev) => prev.filter((t) => t.id !== todoToDelete.id));
     return todoToDelete;
   };
+
+  const clearTodos = () => {
+    setTodos([]);
+  };
   return (
     <TodoContext.Provider
       value={{
@@ -47,6 +51,7 @@ export const TodoProvider = ({ children }: { children: React.ReactNode }) => {
         addTodos,
         updateTodos,
         deleteTodos,
+        clearTodos,
       }}
     >
       {children}

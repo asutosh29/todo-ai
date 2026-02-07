@@ -9,6 +9,7 @@ interface TodoContextType {
   addTodos: (todo: Todo) => Todo;
   updateTodos: (todo: Todo) => Todo;
   deleteTodos: (todo: Todo) => Todo;
+  clearTodos: () => void;
 }
 
 export const TodoContext = createContext<TodoContextType | undefined>(
