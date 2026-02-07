@@ -1,4 +1,5 @@
 import Sidebar from "@/components/core/side-bar";
+import { TodoProvider } from "@/context/todos/todo-provider";
 
 export default function DashboardLayout({
   children,
@@ -6,11 +7,13 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="flex">
-      <Sidebar />
-      <div className="mx-auto h-screen w-full overflow-scroll px-40 py-4">
-        {children}
+    <TodoProvider>
+      <div className="flex">
+        <Sidebar />
+        <div className="mx-auto h-screen w-full overflow-scroll px-40 py-4">
+          {children}
+        </div>
       </div>
-    </div>
+    </TodoProvider>
   );
 }

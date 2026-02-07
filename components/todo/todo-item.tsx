@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import Button from "@/components/basic/button";
-import { toggleTodo } from "@/lib/todos";
 import { Todo } from "@/lib/types";
 
 const TodoItem = ({ todo }: { todo: Todo }) => {
@@ -11,10 +10,6 @@ const TodoItem = ({ todo }: { todo: Todo }) => {
   const [todoDescription, setTodoDescription] = useState(todo.description);
   const [todoItem, setTodoItem] = useState<Todo>(todo);
   const [isEditting, setIsEditting] = useState<boolean>(false);
-
-  const handleDone = (todo: Todo) => {
-    setTodoItem(toggleTodo(todo));
-  };
 
   return (
     <div className="flex w-full items-center justify-between rounded-xl border-2 px-6 py-4">
@@ -67,9 +62,9 @@ const TodoItem = ({ todo }: { todo: Todo }) => {
       <div className="flex flex-1 flex-col justify-end">
         <p>{todo.isCompleted ? "complete" : "incomplete"}</p>
         <Button
-          onClick={() => {
-            handleDone(todo);
-          }}
+        // onClick={() => {
+        //   handleDone(todo);
+        // }}
         >
           Done!
         </Button>

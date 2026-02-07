@@ -1,12 +1,12 @@
 "use client";
-import { Dispatch, SetStateAction } from "react";
 
-import { Todo } from "@/lib/types";
+import { useTodoContext } from "@/context/todos/todo-provider";
 
 import TodoListHeader from "./todo-header";
 import TodoItem from "./todo-item";
 
-const TodoList = ({ todos }: { todos: Todo[] }) => {
+const TodoList = () => {
+  const { todos } = useTodoContext();
   return (
     <div className="flex w-full flex-col items-center">
       <TodoListHeader />

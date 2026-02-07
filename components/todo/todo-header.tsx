@@ -1,5 +1,3 @@
-import { clearTodos } from "@/lib/todos";
-
 import Button from "../basic/button";
 
 const TodoListHeader = () => {
@@ -7,9 +5,9 @@ const TodoListHeader = () => {
     <div className="flex">
       <h1>TODOS</h1>
       <Button
-        onClick={() => {
-          clearTodos();
-        }}
+      // onClick={() => {
+      //   clearTodos();
+      // }}
       >
         Clear Todos
       </Button>
