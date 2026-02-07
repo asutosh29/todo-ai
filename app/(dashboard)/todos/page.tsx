@@ -5,7 +5,7 @@ import TodoList from "@/components/todo/todo-list";
 
 const TodoPage = () => {
   return (
-    <div className="mx-auto flex w-full flex-col items-center gap-2 px-2">
+    <div className="mx-auto flex w-full flex-col items-center gap-2">
       <TodoCreateDialog />
       <hr className="w-full" />
       <TodoList />

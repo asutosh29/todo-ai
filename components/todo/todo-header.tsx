@@ -5,8 +5,8 @@ import Button from "../basic/button";
 const TodoListHeader = () => {
   const { clearTodos } = useTodoContext();
   return (
-    <div className="flex">
-      <h1>TODOS</h1>
+    <div className="flex w-full items-center justify-between">
+      <h1 className="text-2xl font-black">TODOS</h1>
       <Button
         onClick={() => {
           clearTodos();

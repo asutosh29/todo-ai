@@ -10,7 +10,7 @@ export default function DashboardLayout({
     <TodoProvider>
       <div className="flex">
         <Sidebar />
-        <div className="mx-auto h-screen w-full overflow-scroll px-40 py-4">
+        <div className="mx-auto h-screen w-full overflow-scroll px-72 py-4">
           {children}
         </div>
       </div>

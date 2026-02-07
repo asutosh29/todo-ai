@@ -72,7 +72,7 @@ const TodoItem = ({ todo }: { todo: Todo }) => {
           </div>
         )}
       </div>
-      <div className="flex flex-1 flex-col justify-end">
+      <div className="flex flex-1 flex-col justify-end gap-2">
         <p>{todo.isCompleted ? "complete" : "incomplete"}</p>
         <Button
           onClick={() => {

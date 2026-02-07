@@ -25,14 +25,13 @@ const TodoCreateDialog = () => {
   };
 
   return (
-    <div className="w-3/4 rounded-xl border-2 px-6 py-4">
+    <div className="w-full rounded-xl border-2 px-6 py-4">
       <form action="" className="flex flex-col">
         <input
           type="text"
           name="todo-title"
           id="todo-title"
           placeholder="Todo title"
-          defaultValue={todoTitle}
           onChange={(e) => {
             setTodoTitle(e.target.value);
           }}
@@ -43,7 +42,6 @@ const TodoCreateDialog = () => {
           name="todo-description"
           id="todo-description"
           placeholder="Todo description"
-          defaultValue={todoDescription}
           onChange={(e) => {
             setTodoDescription(e.target.value);
           }}
