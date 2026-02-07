@@ -1,7 +1,7 @@
 export interface Todo {
-  id: string;
+  id?: number;
   title: string;
   description: string;
-  createdAt: string;
+  createdAt: Date | null;
   isCompleted: boolean;
 }

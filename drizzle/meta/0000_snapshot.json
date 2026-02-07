@@ -1,5 +1,5 @@
 {
-  "id": "7589053d-f484-4448-9230-0f2997161c38",
+  "id": "62b47d82-cfe9-4e0f-b7ef-787b7541f8d3",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -40,6 +40,12 @@
         "createdAt": {
           "name": "createdAt",
           "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "isComplete": {
+          "name": "isComplete",
+          "type": "boolean",
           "primaryKey": false,
           "notNull": true
         }

@@ -17,10 +17,8 @@ const TodoCreateDialog = () => {
   const handleCook = () => {
     console.log("Saving todo to local storage...");
     const todo: Todo = {
-      id: crypto.randomUUID(),
       title: todoTitle,
       description: todoDescription,
-      createdAt: new Date().toDateString(),
       isCompleted: false,
     };
     if (titleRef.current) {

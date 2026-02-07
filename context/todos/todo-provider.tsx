@@ -2,9 +2,18 @@
 
 import { useContext, useEffect, useState } from "react";
 
-import { getTodos, syncTodos } from "@/lib/todos";
+import { Toolbar } from "radix-ui";
+
+import { syncTodos } from "@/lib/todos";
 import { Todo } from "@/lib/types";
 
+import {
+  addTodosAction,
+  clearTodosAction,
+  deleteTodosAction,
+  getTodosAction,
+  updateTodosAction,
+} from "./todo-action";
 import { TodoContext } from "./todo-context";
 
 export const TodoProvider = ({ children }: { children: React.ReactNode }) => {
@@ -12,8 +21,12 @@ export const TodoProvider = ({ children }: { children: React.ReactNode }) => {
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
-    const saved = getTodos();
-    setTodos(saved);
+    const fetchAllTodos = async () => {
+      const saved = await getTodosAction();
+      setTodos(saved);
+    };
+
+    const saved = fetchAllTodos();
     setIsInitialized(true);
   }, []);
 
@@ -23,24 +36,35 @@ export const TodoProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [todos, isInitialized]);
 
-  const addTodos = (newTodo: Todo): Todo => {
+  const addTodos = async (newTodo: Todo) => {
+    const todoId = await addTodosAction(newTodo);
+    newTodo.id = todoId;
     setTodos((prev) => [newTodo, ...prev]);
-    return newTodo;
+    return new Promise<Todo>((resolve, reject) => {
+      resolve(newTodo);
+    });
   };
 
-  const updateTodos = (updatedTodo: Todo): Todo => {
+  const updateTodos = async (updatedTodo: Todo) => {
+    await updateTodosAction(updatedTodo);
     setTodos((prev) =>
       prev.map((t) => (t.id === updatedTodo.id ? updatedTodo : t))
     );
-    return updatedTodo;
+    return new Promise<Todo>((resolve, reject) => {
+      resolve(updatedTodo);
+    });
   };
 
-  const deleteTodos = (todoToDelete: Todo): Todo => {
+  const deleteTodos = async (todoToDelete: Todo) => {
+    await deleteTodosAction(todoToDelete);
     setTodos((prev) => prev.filter((t) => t.id !== todoToDelete.id));
-    return todoToDelete;
+    return new Promise<Todo>((resolve, reject) => {
+      resolve(todoToDelete);
+    });
   };
 
-  const clearTodos = () => {
+  const clearTodos = async () => {
+    clearTodosAction();
     setTodos([]);
   };
   return (

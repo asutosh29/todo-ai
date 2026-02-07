@@ -6,9 +6,9 @@ import { Todo } from "@/lib/types";
 interface TodoContextType {
   todos: Todo[];
   setTodos: React.Dispatch<React.SetStateAction<Todo[]>>;
-  addTodos: (todo: Todo) => Todo;
-  updateTodos: (todo: Todo) => Todo;
-  deleteTodos: (todo: Todo) => Todo;
+  addTodos: (todo: Todo) => Promise<Todo>;
+  updateTodos: (todo: Todo) => Promise<Todo>;
+  deleteTodos: (todo: Todo) => Promise<Todo>;
   clearTodos: () => void;
 }
 
