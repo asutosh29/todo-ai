@@ -1,23 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { Dispatch, SetStateAction, useState } from "react";
 
 import Button from "@/components/basic/button";
+import { addTodo, setTodos } from "@/lib/todos";
+import { Todo } from "@/lib/types";
 
-const TodoCreateDialog = () => {
+const TodoCreateDialog = ({
+  todos,
+  setTodos,
+}: {
+  todos: Todo[];
+  setTodos: Dispatch<SetStateAction<Todo[]>>;
+}) => {
   const [todoTitle, setTodoTitle] = useState("Todo Title");
   const [todoDescription, setTodoDescription] = useState("Todo Description");
 
   const handleCook = () => {
     console.log("Saving todo to local storage...");
-    localStorage.setItem(
-      "todo",
-      JSON.stringify({
-        id: 1,
-        title: todoTitle,
-        description: todoDescription,
-      })
-    );
+    const todo: Todo = {
+      id: crypto.randomUUID(),
+      title: todoTitle,
+      description: todoDescription,
+      createdAt: new Date().toDateString(),
+      isCompleted: false,
+    };
+
+    addTodo(todo);
+    setTodos((prev) => [...prev, todo]);
   };
 
   return (

@@ -1,24 +1,19 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Dispatch, SetStateAction } from "react";
 
+import { Todo } from "@/lib/types";
+
+import TodoListHeader from "./todo-header";
 import TodoItem from "./todo-item";
 
-const TodoList = () => {
-  const [todo, setTodo] = useState([
-    { id: 1, title: "t1", decription: "d1" },
-    { id: 1, title: "t1", decription: "d1" },
-    { id: 1, title: "t1", decription: "d1" },
-    { id: 1, title: "t1", decription: "d1" },
-    { id: 1, title: "t1", decription: "d1" },
-    { id: 1, title: "t1", decription: "d1" },
-  ]);
-
+const TodoList = ({ todos }: { todos: Todo[] }) => {
   return (
-    <div>
-      <h1>Todo List</h1>
-      <div className="flex w-full flex-col items-center gap-2">
-        {todo.map((el) => {
-          return <TodoItem key={crypto.randomUUID()} />;
+    <div className="flex w-full flex-col items-center">
+      <TodoListHeader />
+
+      <div className="flex w-full max-w-2xl flex-col items-center gap-2">
+        {todos.map((todo) => {
+          return <TodoItem key={todo.id} todo={todo} />;
         })}
       </div>
     </div>
