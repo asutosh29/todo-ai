@@ -97,35 +97,17 @@ const ChatPage = () => {
                         );
                       case "dynamic-tool":
                         return (
-                          <Tool>
+                          <Tool key={part.toolCallId}>
                             <ToolHeader
                               state={
-                                "approval-responded" as ToolUIPart["state"]
+                                part.state as ToolUIPart["state"]
                               }
-                              title="database_query"
-                              type="tool-database_query"
+                              toolName={part.toolName}
+                              title={part.title}
+                              type={'dynamic-tool'}
                             />
                             <ToolContent>
                               <ToolInput input={part.input} />
-                              <Confirmation
-                                approval={{ approved: true, id: nanoid() }}
-                                state="approval-responded"
-                              >
-                                <ConfirmationTitle>
-                                  <ConfirmationRequest>
-                                    This tool will execute a query on the
-                                    production database.
-                                  </ConfirmationRequest>
-                                  <ConfirmationAccepted>
-                                    <CheckIcon className="size-4 text-green-600 dark:text-green-400" />
-                                    <span>Accepted</span>
-                                  </ConfirmationAccepted>
-                                  <ConfirmationRejected>
-                                    <XIcon className="text-destructive size-4" />
-                                    <span>Rejected</span>
-                                  </ConfirmationRejected>
-                                </ConfirmationTitle>
-                              </Confirmation>
                               <ToolOutput
                                 output={
                                   <MessageResponse>
