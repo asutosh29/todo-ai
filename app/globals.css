@@ -2,8 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-
-
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -126,6 +124,6 @@
     @apply bg-background text-foreground;
   }
   textarea {
-  resize: none;
-}
+    resize: none;
+  }
 }

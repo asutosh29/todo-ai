@@ -7,13 +7,11 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <TodoProvider>
-      <div className="flex">
-        <Sidebar />
-        <div className="mx-auto h-screen w-full overflow-scroll px-72 py-4">
-          {children}
-        </div>
+    <div className="flex">
+      <Sidebar />
+      <div className="mx-auto h-screen w-full overflow-scroll px-72 py-4">
+        {children}
       </div>
-    </TodoProvider>
+    </div>
   );
 }
