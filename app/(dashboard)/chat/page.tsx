@@ -81,7 +81,6 @@ const ChatPage = () => {
 
   return (
     <div className="flex size-full flex-col">
-      <div className="flex h-full flex-col">
         <Conversation>
           <ConversationContent>
             {JSON.stringify(messages)}
@@ -148,7 +147,6 @@ const ChatPage = () => {
           </ConversationContent>
           <ConversationScrollButton />
         </Conversation>
-      </div>
 
       <PromptInput onSubmit={handleSubmit} className="mt-4">
         <PromptInputBody>
