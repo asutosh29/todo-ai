@@ -1,60 +1,60 @@
 "use server";
 
-import { eq } from "drizzle-orm";
-
 import { todosTable } from "@/database/db/schema/todo";
-import { db } from "@/database/setup";
+import {
+  clearAllTodos,
+  createTodoInDb,
+  deleteTodoInDb,
+  getAllTodosFromDb,
+  updateTodoInDb,
+} from "@/database/db/todo";
 import { Todo } from "@/lib/types";
 
-/*
-addTodos: (todo: Todo) => Todo;
-updateTodos: (todo: Todo) => Todo;
-deleteTodos: (todo: Todo) => Todo;
-clearTodos: () => void;
-*/
-
 type NewTodo = typeof todosTable.$inferInsert;
+export const echoAction = async () => {
+  return "Hi there!";
+};
+
 export const getTodosAction = async () => {
-  const result = await db.query.todosTable.findMany();
-  return result;
+  try {
+    const todos = await getAllTodosFromDb();
+    return todos;
+  } catch (err) {
+    throw new Error(`Action Error: ${err}`);
+  }
 };
 
 export const addTodosAction = async (todo: Todo) => {
-  const { id, ...tempTodo } = todo;
-  const result = await db
-    .insert(todosTable)
-    .values(tempTodo)
-    .returning({ todoId: todosTable.id });
-
-  return result[0].todoId;
+  try {
+    const todoId = await createTodoInDb(todo);
+    return todoId;
+  } catch (err) {
+    throw new Error(`Action Error: ${err}`);
+  }
 };
 
 export const updateTodosAction = async (todo: Todo) => {
-  if (!todo.id) {
-    throw new Error("Cannot update todo without a valid ID");
+  try {
+    const updatedId = await updateTodoInDb(todo);
+    return updatedId;
+  } catch (err) {
+    throw new Error(`DB Error: ${err}`);
   }
-  const { id, ...tempTodo } = todo;
-  const result = await db
-    .update(todosTable)
-    .set(tempTodo)
-    .where(eq(todosTable.id, todo.id))
-    .returning({ deletedId: todosTable.id });
-  return result[0].deletedId;
 };
 
 export const deleteTodosAction = async (todo: Todo) => {
-  if (!todo.id) {
-    throw new Error("Cannot delete todo without a valid ID");
+  try {
+    const deletedId = await deleteTodoInDb(todo);
+    return deletedId;
+  } catch (err) {
+    throw new Error(`DB Error: ${err}`);
   }
-  const { id, ...tempTodo } = todo;
-  const result = await db
-    .delete(todosTable)
-    .where(eq(todosTable.id, todo.id))
-    .returning({ deletedId: todosTable.id });
-
-  return result[0].deletedId;
 };
 
 export const clearTodosAction = async () => {
-  await db.delete(todosTable);
+  try {
+    await clearAllTodos();
+  } catch (err) {
+    throw new Error(`DB Error: ${err}`);
+  }
 };

@@ -15,15 +15,13 @@ export const db = drizzle({
   schema: { todosTable },
 });
 
-async function main() {
-  const todo: typeof todosTable.$inferInsert = {
-    title: "demo title",
-    description: "demo description",
-    createdAt: new Date(),
-    isCompleted: false,
-  };
+// async function main() {
+//   const todo: typeof todosTable.$inferInsert = {
+//     title: "demo title",
+//     description: "demo description",
+//   };
 
-  await db.insert(todosTable).values(todo);
-}
+//   await db.insert(todosTable).values(todo);
+// }
 
-main();
+// main();

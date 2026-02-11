@@ -12,5 +12,5 @@ export const todosTable = pgTable("todos", {
   title: varchar({ length: 255 }).notNull(),
   description: varchar({ length: 255 }).notNull(),
   createdAt: timestamp().defaultNow(),
-  isCompleted: boolean().notNull(),
+  isCompleted: boolean().notNull().default(false),
 });
