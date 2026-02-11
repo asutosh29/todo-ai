@@ -1,20 +1,22 @@
-import { NextRequest } from "next/server";
-
 import { tool } from "@langchain/core/tools";
 import { ChatGroq } from "@langchain/groq";
 import {
-  END,
+  Annotation,
+  MemorySaver,
   MessagesAnnotation,
   START,
   StateGraph,
 } from "@langchain/langgraph";
-import { ToolNode } from "@langchain/langgraph/prebuilt";
+import { ToolNode, toolsCondition } from "@langchain/langgraph/prebuilt";
+import { todo } from "node:test";
 import { z } from "zod";
 
-// 1. Define a Mock Weather Tool
+import * as todoTools from "./tools/todos/todo";
+
+// --- Tools ---
+
 const weatherTool = tool(
   async ({ city }) => {
-    // MOCK RESPONSE: Simulating an API call
     const mockTemps: Record<string, string> = {
       "new york": "15°C, Cloudy",
       london: "10°C, Rainy",
@@ -22,8 +24,7 @@ const weatherTool = tool(
       tokyo: "22°C, Clear skies",
     };
     const key = city.toLowerCase();
-    const weather = mockTemps[key] || "20°C, Partly Cloudy (Generic Mock)";
-
+    const weather = mockTemps[key] || "20°C, Partly Cloudy";
     return `The current weather in ${city} is ${weather}.`;
   },
   {
@@ -35,60 +36,56 @@ const weatherTool = tool(
   }
 );
 
-// 2. Setup the Tools and Model
-const tools = [weatherTool];
+const tools = [weatherTool, ...Object.values(todoTools)];
 const toolNode = new ToolNode(tools);
 
+// --- Model ---
+
 const model = new ChatGroq({
-  model: "llama-3.3-70b-versatile",
+  model: "moonshotai/kimi-k2-instruct-0905",
   temperature: 0,
-  maxTokens: undefined,
-  maxRetries: 2,
-  // other params...
 }).bindTools(tools);
 
-// 3. Define the Graph Logic
-// Logic: If the LLM returns a tool call, go to "tools". Otherwise, "END".
-function shouldContinue(state: typeof MessagesAnnotation.State) {
+// --- Graph Definition ---
+const AgentState = Annotation.Root({
+  ...MessagesAnnotation.spec,
+
+  // Your custom fields
+  currentStep: Annotation<string>,
+
+  // Your custom reducer logic
+  allSteps: Annotation<string[]>({
+    reducer: (current, update) => current.concat(update),
+    default: () => [],
+  }),
+});
+
+type State = typeof AgentState.State;
+type Update = typeof AgentState.Update;
+
+async function agentNode(state: typeof AgentState.State) {
   const { messages } = state;
-  const lastMessage = messages[messages.length - 1];
+  const result = await model.invoke(messages);
 
-  if (
-    "tool_calls" in lastMessage &&
-    Array.isArray(lastMessage.tool_calls) &&
-    lastMessage.tool_calls.length > 0
-  ) {
-    return "tools";
-  }
-  return END;
+  return {
+    messages: [result],
+    // Example of updating your custom fields
+    currentStep: "agent_finished",
+    allSteps: ["agent_step_complete"],
+  };
 }
 
-// Logic: Call the model
-async function callModel(state: typeof MessagesAnnotation.State) {
-  const response = await model.invoke(state.messages);
-  return { messages: [response] };
-}
+// 2. Initialize the checkpointer
+export const checkpointer = new MemorySaver();
 
-// 4. Build the Graph
-const workflow = new StateGraph(MessagesAnnotation)
-  .addNode("agent", callModel)
+const workflow = new StateGraph(AgentState)
+  .addNode("agent", agentNode)
   .addNode("tools", toolNode)
   .addEdge(START, "agent")
-  .addConditionalEdges("agent", shouldContinue, ["tools", END])
+  .addConditionalEdges("agent", toolsCondition)
   .addEdge("tools", "agent");
 
-export const app = workflow.compile();
-
-// // 5. Vercel AI SDK Handler
-// export async function POST(req: NextRequest) {
-//   const { messages } = await req.json();
-
-//   // Stream the graph events
-//   const stream = await app.streamEvents(
-//     { messages },
-//     { version: "v2" }
-//   );
-
-//   // Use the Adapter to convert the LangChain stream to an AI SDK stream
-//   return LangChainAdapter.toDataStreamResponse(stream);
-// }
+// 3. Pass checkpointer to compile
+export const app = workflow.compile({
+  checkpointer,
+});
