@@ -1,12 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { LangSmithDeploymentTransport } from "@ai-sdk/langchain";
 import { useChat } from "@ai-sdk/react";
 import { ToolUIPart } from "ai";
 import { CheckIcon, XIcon } from "lucide-react";
-import { nanoid } from "nanoid";
 
 import {
   Confirmation,
@@ -42,11 +41,16 @@ import {
   ToolInput,
   ToolOutput,
 } from "@/components/ai-elements/tool";
-import { Input } from "@/components/ui/input";
 
 const ChatPage = () => {
   const [input, setInput] = useState("second");
 
+  const [threadId, setThreadId] = useState<string>("");
+
+  // 2. Generate the ID inside useEffect (runs only on client)
+  useEffect(() => {
+    setThreadId(crypto.randomUUID());
+  }, []);
   const transport = useMemo(
     () =>
       new LangSmithDeploymentTransport({
@@ -59,8 +63,12 @@ const ChatPage = () => {
     []
   );
 
-  const { messages, sendMessage, status } = useChat({
+  const { messages, sendMessage, status, id } = useChat({
     transport,
+    id: threadId,
+    onError: (error) => {
+      console.error("Chat error:", error);
+    },
   });
 
   // const { messages, status, sendMessage } = useChat();
@@ -79,56 +87,61 @@ const ChatPage = () => {
     setInput("");
   };
 
+  if (!threadId) {
+    return <div>Loading chat...</div>;
+  }
+
   return (
     <div className="flex size-full flex-col">
-        <Conversation>
-          <ConversationContent>
-            {JSON.stringify(messages)}
-            {messages.map((message) => (
-              <Message from={message.role} key={message.id}>
-                <MessageContent>
-                  {message.parts.map((part, i) => {
-                    switch (part.type) {
-                      case "text":
-                        return (
-                          <MessageResponse key={`${message.id}-${i}`}>
-                            {part.text}
-                          </MessageResponse>
-                        );
-                      case "dynamic-tool":
-                        return (
-                          <Tool key={part.toolCallId}>
-                            <ToolHeader
-                              state={
-                                part.state as ToolUIPart["state"]
+      <div className="mb-2 font-mono text-xs text-gray-400">
+        Thread ID: {threadId}
+      </div>
+      <Conversation>
+        <ConversationContent>
+          {JSON.stringify(messages)}
+          {messages.map((message) => (
+            <Message from={message.role} key={message.id}>
+              <MessageContent>
+                {message.parts.map((part, i) => {
+                  switch (part.type) {
+                    case "text":
+                      return (
+                        <MessageResponse key={`${message.id}-${i}`}>
+                          {part.text}
+                        </MessageResponse>
+                      );
+                    case "dynamic-tool":
+                      return (
+                        <Tool key={part.toolCallId}>
+                          <ToolHeader
+                            state={part.state as ToolUIPart["state"]}
+                            toolName={part.toolName}
+                            title={part.title}
+                            type={"dynamic-tool"}
+                          />
+                          <ToolContent>
+                            <ToolInput input={part.input} />
+                            <ToolOutput
+                              output={
+                                <MessageResponse>
+                                  {part.output as string}
+                                </MessageResponse>
                               }
-                              toolName={part.toolName}
-                              title={part.title}
-                              type={'dynamic-tool'}
+                              errorText={part.errorText}
                             />
-                            <ToolContent>
-                              <ToolInput input={part.input} />
-                              <ToolOutput
-                                output={
-                                  <MessageResponse>
-                                    {part.output as string}
-                                  </MessageResponse>
-                                }
-                                errorText={part.errorText}
-                              />
-                            </ToolContent>
-                          </Tool>
-                        );
-                      default:
-                        return null;
-                    }
-                  })}
-                </MessageContent>
-              </Message>
-            ))}
-          </ConversationContent>
-          <ConversationScrollButton />
-        </Conversation>
+                          </ToolContent>
+                        </Tool>
+                      );
+                    default:
+                      return null;
+                  }
+                })}
+              </MessageContent>
+            </Message>
+          ))}
+        </ConversationContent>
+        <ConversationScrollButton />
+      </Conversation>
 
       <PromptInput onSubmit={handleSubmit} className="mt-4">
         <PromptInputBody>

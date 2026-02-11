@@ -21,13 +21,18 @@ const Sidebar = () => {
       </div>
       <div className="mt-4">
         {isOpen ? (
-          <div className="flex justify-around gap-2">
-            <Link href={"/todos"}>
-              <Button>Todos</Button>
-            </Link>
-            <Link href={"/chat"}>
-              <Button>Chat</Button>
-            </Link>
+          <div className="flex flex-col gap-2">
+            <div className="flex justify-around gap-2">
+              <Link href={"/todos"}>
+                <Button>Todos</Button>
+              </Link>
+              <Link href={"/chat"}>
+                <Button>Chat</Button>
+              </Link>
+            </div>
+            <hr />
+            <h1 className="text-2xl font-bold">Chats</h1>
+            <div></div>
           </div>
         ) : (
           <></>

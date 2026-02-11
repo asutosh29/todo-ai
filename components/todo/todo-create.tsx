@@ -19,7 +19,6 @@ const TodoCreateDialog = () => {
     const todo: Todo = {
       title: todoTitle,
       description: todoDescription,
-      isCompleted: false,
     };
     if (titleRef.current) {
       titleRef.current.value = "";
