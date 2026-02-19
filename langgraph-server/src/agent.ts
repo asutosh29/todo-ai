@@ -7,8 +7,9 @@ import {
   START,
   StateGraph,
 } from "@langchain/langgraph";
+import { SqliteSaver } from "@langchain/langgraph-checkpoint-sqlite";
 import { ToolNode, toolsCondition } from "@langchain/langgraph/prebuilt";
-import { todo } from "node:test";
+import Database from "better-sqlite3";
 import { z } from "zod";
 
 import * as todoTools from "./tools/todos/todo";
@@ -75,9 +76,15 @@ async function agentNode(state: typeof AgentState.State) {
   };
 }
 
-// 2. Initialize the checkpointer
-export const checkpointer = new MemorySaver();
+// 2. Initialize the SQLite database connection
+// This creates a 'checkpointer.db' file in the root of your project
+const db = new Database("checkpointer.db");
 
+// 3. Initialize the SqliteSaver
+export const checkpointer = new SqliteSaver(db);
+
+// 4. IMPORTANT: Ensure the checkpointer tables are created
+// This is idempotent, meaning it only creates tables if they don't already exist
 const workflow = new StateGraph(AgentState)
   .addNode("agent", agentNode)
   .addNode("tools", toolNode)

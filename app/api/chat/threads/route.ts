@@ -1,19 +1,16 @@
-import { checkpointer } from "@/langgraph-server/src/agent";
+import { NextResponse } from "next/server";
+
+import { langgraphClient } from "@/lib/langgraph-client/client";
 
 export async function GET(req: Request) {
-  // Use the checkpointer to list all threads
-  const allThreads = await checkpointer.list({});
+  const data = await langgraphClient.threads.search();
 
-  const threadIdSet = new Set<string>();
-  for await (const checkpoint of allThreads) {
-    console.log("Data: ", checkpoint);
-    const threadId = checkpoint.config.configurable?.thread_id;
-    if (threadId) {
-      threadIdSet.add(threadId);
-    }
-  }
+  const threads: string[] = [];
+  data.forEach((thread) => {
+    threads.push(thread.thread_id);
+  });
 
-  // Format and return the thread IDs to your frontend
-  const threadIds = Array.from(threadIdSet);
-  return new Response(JSON.stringify(threadIds), { status: 200 });
+  return NextResponse.json(threads, {
+    status: 200,
+  });
 }

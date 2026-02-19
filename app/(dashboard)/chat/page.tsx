@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { useParams, useRouter } from "next/navigation";
+
 import { LangSmithDeploymentTransport } from "@ai-sdk/langchain";
 import { useChat } from "@ai-sdk/react";
 import { ToolUIPart } from "ai";
@@ -41,16 +43,15 @@ import {
   ToolInput,
   ToolOutput,
 } from "@/components/ai-elements/tool";
+import { createThread } from "@/lib/langgraph-client/threads";
 
 const ChatPage = () => {
+  const router = useRouter();
   const [input, setInput] = useState("second");
 
   const [threadId, setThreadId] = useState<string>("");
 
   // 2. Generate the ID inside useEffect (runs only on client)
-  useEffect(() => {
-    setThreadId(crypto.randomUUID());
-  }, []);
   const transport = useMemo(
     () =>
       new LangSmithDeploymentTransport({
@@ -63,16 +64,24 @@ const ChatPage = () => {
     []
   );
 
-  const { messages, sendMessage, status, id } = useChat({
-    transport,
-    id: threadId,
+  const { messages, sendMessage, setMessages, status } = useChat({
+    // transport,
     onError: (error) => {
       console.error("Chat error:", error);
     },
   });
 
   // const { messages, status, sendMessage } = useChat();
-  const handleSubmit = (message: PromptInputMessage) => {
+  const handleSubmit = async (message: PromptInputMessage) => {
+    if (threadId === "") {
+      // const { thread_id } = await createThread();
+      const thread_id = crypto.randomUUID();
+      setThreadId(thread_id);
+      console.log("I was called!!!!!!!-----------------");
+      router.push(`/chat/${thread_id}`);
+      return;
+    }
+
     const hasText = Boolean(message.text);
     const hasAttachments = Boolean(message.files?.length);
 
@@ -86,10 +95,6 @@ const ChatPage = () => {
     });
     setInput("");
   };
-
-  if (!threadId) {
-    return <div>Loading chat...</div>;
-  }
 
   return (
     <div className="flex size-full flex-col">

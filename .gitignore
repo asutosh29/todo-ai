@@ -43,3 +43,7 @@ next-env.d.ts
 
 # LangGraph API
 .langgraph_api
+
+checkpointer.db
+checkpointer.db-shm
+checkpointer.db-wal
